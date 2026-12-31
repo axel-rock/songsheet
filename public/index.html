@@ -1,0 +1,1470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Songsheet: Open Music Timing &amp; Release Index</title>
+<meta name="description" content="Open Cloudflare edge index of factual music timing, instrument activity timelines, and verified studio releases. Zero audio, zero lyric text." />
+<link rel="alternate" type="text/plain" title="Agent Guide (llms.txt)" href="/llms.txt" />
+<link rel="alternate" type="application/json" title="OpenAPI 3.1" href="/openapi.json" />
+<style>
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --surface-2: #f4f3ef;
+    --surface-hover: #efeee9;
+    --ink: #141413;
+    --ink-2: #5c5a55;
+    --ink-3: #8a8780;
+    --line: rgba(20, 20, 19, 0.09);
+    --line-strong: rgba(20, 20, 19, 0.16);
+    --accent: #141413;
+    --accent-ink: #fafaf8;
+    --vocal: #d45b2c;
+    --vocal-fill: rgba(212, 91, 44, 0.22);
+    --vocal-band: rgba(212, 91, 44, 0.09);
+    --drum: #326498;
+    --drum-fill: rgba(50, 100, 152, 0.20);
+    --drum-band: rgba(50, 100, 152, 0.08);
+    --bass: #5d519e;
+    --bass-fill: rgba(93, 81, 158, 0.20);
+    --bass-band: rgba(93, 81, 158, 0.08);
+    --other: #9c7432;
+    --other-fill: rgba(156, 116, 50, 0.19);
+    --other-band: rgba(156, 116, 50, 0.08);
+    --sec-a: #eeece6;
+    --sec-b: #e5e2da;
+    --warn: #b45309;
+    --warn-bg: rgba(180, 83, 9, 0.09);
+    --ok: #2c5f8a;
+    --ok-bg: rgba(44, 95, 138, 0.09);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0c0c0d;
+    --surface: #141416;
+    --surface-2: #1c1c1f;
+    --surface-hover: #222226;
+    --ink: #f2f1ed;
+    --ink-2: #9d9a93;
+    --ink-3: #6c6a64;
+    --line: rgba(255, 255, 255, 0.085);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --accent: #f2f1ed;
+    --accent-ink: #0c0c0d;
+    --vocal: #ee7d50;
+    --vocal-fill: rgba(238, 125, 80, 0.26);
+    --vocal-band: rgba(238, 125, 80, 0.11);
+    --drum: #6ca0d6;
+    --drum-fill: rgba(108, 160, 214, 0.24);
+    --drum-band: rgba(108, 160, 214, 0.10);
+    --bass: #9689dc;
+    --bass-fill: rgba(150, 137, 220, 0.24);
+    --bass-band: rgba(150, 137, 220, 0.10);
+    --other: #cfa35a;
+    --other-fill: rgba(207, 163, 90, 0.22);
+    --other-band: rgba(207, 163, 90, 0.09);
+    --sec-a: #1d1d20;
+    --sec-b: #252529;
+    --warn: #e59a47;
+    --warn-bg: rgba(229, 154, 71, 0.12);
+    --ok: #78addb;
+    --ok-bg: rgba(120, 173, 219, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.48; font-size: 14px; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+
+  .shell { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px; }
+  @media (max-width: 640px) { .shell { padding: 0 16px 56px; } }
+
+  /* Header */
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+  .brand-mark { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
+  nav.tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .tab {
+    background: transparent; border: none; padding: 6px 11px; border-radius: 7px;
+    color: var(--ink-2); font-size: 13.5px; font-weight: 500; cursor: pointer;
+    white-space: nowrap; transition: background 0.12s, color 0.12s;
+  }
+  .tab:hover { background: var(--surface-2); color: var(--ink); }
+  .tab[aria-current="page"] { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+
+  .top-actions { display: flex; align-items: center; gap: 10px; }
+  .doc-link {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-2);
+    padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .doc-link:hover { border-color: var(--line-strong); color: var(--ink); }
+  .icon-btn {
+    background: transparent; border: 1px solid var(--line); border-radius: 7px;
+    width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--ink-2);
+  }
+  .icon-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+
+  /* Intro line */
+  .intro {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+    padding: 20px 0 18px; flex-wrap: wrap;
+  }
+  .intro p { color: var(--ink-2); font-size: 14px; max-width: 680px; }
+  .intro-stats { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; margin-bottom: 18px;
+  }
+  @media (max-width: 640px) { .card { padding: 15px; } }
+
+  /* Track hero */
+  .track-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .track-id-block { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 320px; }
+  .cover-lg {
+    width: 72px; height: 72px; border-radius: 9px; object-fit: cover; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--line); display: block;
+  }
+  .cover-fallback {
+    width: 72px; height: 72px; border-radius: 9px; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 20px; color: var(--ink-3); letter-spacing: -0.02em;
+  }
+  .track-titles { min-width: 0; flex: 1; }
+  .track-titles h1 {
+    font-size: 20px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.22;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .track-artist { font-size: 14.5px; color: var(--ink-2); margin-top: 2px; }
+  .track-release { font-size: 12.5px; color: var(--ink-3); margin-top: 5px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .track-release a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+  .verified-note { color: var(--ok); font-weight: 500; }
+  .replaced-note {
+    margin-top: 6px; font-size: 12.5px; color: var(--warn); background: var(--warn-bg);
+    display: inline-block; padding: 3px 9px; border-radius: 6px;
+  }
+
+  .seg-group {
+    display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 8px;
+    border: 1px solid var(--line); gap: 2px; flex-shrink: 0;
+  }
+  .seg-btn {
+    background: transparent; border: none; padding: 5px 10px; border-radius: 6px;
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  /* Spec strip */
+  .specs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px;
+    padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .spec-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+  .spec-v { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spec-v.mono { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; }
+
+  /* Scrubber readout */
+  .readout {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--ink-2);
+    font-variant-numeric: tabular-nums; min-height: 24px;
+  }
+  .readout-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .readout-time { font-family: var(--font-mono); font-weight: 600; color: var(--ink); font-size: 13px; }
+  .readout-state { font-weight: 500; }
+  .readout-state.clear { color: var(--ok); }
+  .readout-state.vocal { color: var(--vocal); }
+  .stem-dots { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+  .stem-dot { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); transition: color 0.1s; }
+  .stem-dot.on { color: var(--ink); font-weight: 500; }
+  .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+  /* Anatomy timeline */
+  .timeline-wrap {
+    position: relative; user-select: none; touch-action: pan-y;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--bg); overflow: hidden;
+  }
+  .lane {
+    display: grid; grid-template-columns: 76px minmax(0, 1fr);
+    border-bottom: 1px solid var(--line); align-items: stretch;
+  }
+  .lane:last-child { border-bottom: none; }
+  @media (max-width: 520px) {
+    .lane { grid-template-columns: 58px minmax(0, 1fr); }
+  }
+  .lane-label {
+    padding: 0 10px; display: flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 500; color: var(--ink-2);
+    border-right: 1px solid var(--line); background: var(--surface);
+    white-space: nowrap;
+  }
+  .lane-plot { position: relative; min-width: 0; cursor: crosshair; }
+  .lane-plot svg { display: block; width: 100%; height: 100%; }
+  .lane-ruler .lane-plot { height: 28px; }
+  .lane-sections .lane-plot { height: 34px; }
+  .lane-stem .lane-plot { height: 50px; }
+
+  .playhead {
+    position: absolute; top: 0; bottom: 0; left: 76px; right: 0; pointer-events: none;
+  }
+  @media (max-width: 520px) { .playhead { left: 58px; } }
+  .playhead-line {
+    position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--ink);
+    opacity: 0; transform: translateX(-0.75px);
+  }
+  .playhead-line.visible { opacity: 0.72; }
+
+  /* Vocal break windows */
+  .breaks-row {
+    margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .breaks-title { color: var(--ink-3); font-size: 12px; margin-right: 4px; white-space: nowrap; }
+  .break-chip {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px;
+    padding: 4px 9px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2);
+    cursor: pointer; white-space: nowrap;
+  }
+  .break-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+
+  /* Code / raw view */
+  .code-panel {
+    position: relative; background: var(--bg); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 14px; font-family: var(--font-mono);
+    font-size: 12px; line-height: 1.55; overflow-x: auto; max-height: 440px;
+    white-space: pre; color: var(--ink);
+  }
+  .copy-btn {
+    position: absolute; top: 10px; right: 10px; background: var(--surface);
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 9px;
+    font-family: var(--font-sans); font-size: 12px; color: var(--ink-2); cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--ink); }
+
+  /* Catalog browser */
+  .controls {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .search-input {
+    flex: 1 1 240px; min-width: 180px; background: var(--bg); border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: 8px 12px; font-size: 13.5px; outline: none;
+  }
+  .search-input:focus { border-color: var(--ink); }
+  .select-input {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px; color: var(--ink-2); cursor: pointer;
+  }
+  .pill-btn {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 11px; font-size: 13px; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  }
+  .pill-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .table-wrap { width: 100%; overflow-x: auto; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.list th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--ink-3); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  table.list td {
+    padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle;
+  }
+  table.list tr.row-link { cursor: pointer; transition: background 0.1s; }
+  table.list tr.row-link:hover { background: var(--surface-hover); }
+  table.list tr.row-link.selected { background: var(--surface-2); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+  .track-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+  .thumb {
+    width: 34px; height: 34px; border-radius: 5px; object-fit: cover; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--line);
+  }
+  .thumb-empty {
+    width: 34px; height: 34px; border-radius: 5px; flex-shrink: 0;
+    background: var(--surface-2); border: 1px solid var(--line);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--ink-3);
+  }
+  .cell-main { font-weight: 550; color: var(--ink); line-height: 1.25; }
+  .cell-sub { font-size: 12px; color: var(--ink-2); }
+  .pager {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 14px; font-size: 12.5px; color: var(--ink-2);
+  }
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 7px;
+    padding: 6px 12px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-hover); }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn-primary:hover:not(:disabled) { opacity: 0.9; background: var(--accent); }
+
+  /* Forms & Grids */
+  .section-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 4px; }
+  .section-sub { font-size: 13px; color: var(--ink-2); margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 11.5px; color: var(--ink-3); margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select {
+    width: 100%; background: var(--bg); border: 1px solid var(--line-strong);
+    border-radius: 7px; padding: 7px 10px; font-size: 13px; outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--ink); }
+  .presets { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; color: var(--ink-3); }
+  .verdict-box {
+    margin-top: 14px; padding: 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--line); background: var(--bg);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .verdict-tag {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 5px; letter-spacing: 0.04em;
+  }
+  .verdict-replace { color: var(--warn); background: var(--warn-bg); }
+  .verdict-verified { color: var(--ok); background: var(--ok-bg); }
+  .verdict-review, .verdict-unknown { color: var(--ink-2); background: var(--surface-2); }
+
+  /* Analytics & KPI */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi-label { font-size: 11.5px; color: var(--ink-3); }
+  .kpi-val { font-size: 24px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .kpi-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+  .split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 760px) { .split-2 { grid-template-columns: 1fr; } }
+
+  .boundary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 640px) { .boundary-grid { grid-template-columns: 1fr; } }
+  .boundary-box { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+  .boundary-box h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .boundary-box ul { list-style: none; font-size: 12.5px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+
+  .mono-code { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+  .muted { color: var(--ink-3); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a href="/" class="brand" data-nav="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none">
+          <rect x="2" y="3" width="16" height="2.4" rx="1.2" fill="currentColor" opacity="0.35"/>
+          <rect x="2" y="7.8" width="11" height="2.4" rx="1.2" fill="#d45b2c"/>
+          <rect x="2" y="12.6" width="16" height="2.4" rx="1.2" fill="currentColor" opacity="0.7"/>
+          <rect x="14.5" y="7.8" width="3.5" height="2.4" rx="1.2" fill="currentColor" opacity="0.25"/>
+        </svg>
+      </span>
+      <span>Songsheet</span>
+    </a>
+
+    <nav class="tabs" aria-label="Primary">
+      <button class="tab" data-nav="/" id="tab-explore">Explore</button>
+      <button class="tab" data-nav="/artwork" id="tab-artwork">Artwork</button>
+      <button class="tab" data-nav="/api" id="tab-api">API &amp; Agents</button>
+      <button class="tab" data-nav="/stats" id="tab-stats">Usage</button>
+    </nav>
+
+    <div class="top-actions">
+      <a class="doc-link" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+      <a class="doc-link" href="/openapi.json" target="_blank" rel="noopener">openapi.json</a>
+      <button class="icon-btn" id="theme-toggle" title="Switch appearance" aria-label="Switch appearance">◐</button>
+    </div>
+  </header>
+
+  <div class="intro">
+    <p>Open Cloudflare edge index of factual music timing, stem activity timelines, and verified studio releases. Zero audio, zero lyric text, zero re-hosted cover binaries.</p>
+    <div class="intro-stats" id="intro-stats">Loading index...</div>
+  </div>
+
+  <!-- VIEW 1: EXPLORE -->
+  <section id="view-explore">
+    <div class="card" id="inspector-card">
+      <div class="track-head">
+        <div class="track-id-block" id="track-header">
+          <div class="cover-fallback">S</div>
+          <div class="track-titles">
+            <h1>Loading song anatomy...</h1>
+            <div class="track-artist">Fetching timeline from Cloudflare edge</div>
+          </div>
+        </div>
+        <div class="seg-group" role="tablist" aria-label="Track view format">
+          <button class="seg-btn active" data-mode="anatomy">Anatomy</button>
+          <button class="seg-btn" data-mode="json">JSON</button>
+          <button class="seg-btn" data-mode="md">Markdown</button>
+          <button class="seg-btn" data-mode="curl">curl</button>
+        </div>
+      </div>
+
+      <div class="specs" id="track-specs"></div>
+
+      <div id="mode-anatomy">
+        <div class="readout" id="scrubber-readout">
+          <div class="readout-left">
+            <span class="readout-time" id="ro-time">0:00.0</span>
+            <span id="ro-bar">Hover or drag timeline</span>
+            <span id="ro-sec"></span>
+            <span class="readout-state" id="ro-state"></span>
+          </div>
+          <div class="stem-dots" id="ro-stems">
+            <span class="stem-dot" data-stem="vocal"><span class="swatch" style="background:var(--vocal)"></span>Vocals</span>
+            <span class="stem-dot" data-stem="drum"><span class="swatch" style="background:var(--drum)"></span>Drums</span>
+            <span class="stem-dot" data-stem="bass"><span class="swatch" style="background:var(--bass)"></span>Bass</span>
+            <span class="stem-dot" data-stem="other"><span class="swatch" style="background:var(--other)"></span>Other</span>
+          </div>
+        </div>
+
+        <div class="timeline-wrap" id="timeline-wrap">
+          <div class="lane lane-ruler">
+            <div class="lane-label">Bars</div>
+            <div class="lane-plot" id="plot-ruler"></div>
+          </div>
+          <div class="lane lane-sections">
+            <div class="lane-label">Sections</div>
+            <div class="lane-plot" id="plot-sections"></div>
+          </div>
+          <div class="lane lane-stem">
+            <div class="lane-label"><span class="swatch" style="background:var(--vocal)"></span>Vocals</div>
+            <div class="lane-plot" id="plot-vocal"></div>
+          </div>
+          <div class="lane lane-stem">
+            <div class="lane-label"><span class="swatch" style="background:var(--drum)"></span>Drums</div>
+            <div class="lane-plot" id="plot-drum"></div>
+          </div>
+          <div class="lane lane-stem">
+            <div class="lane-label"><span class="swatch" style="background:var(--bass)"></span>Bass</div>
+            <div class="lane-plot" id="plot-bass"></div>
+          </div>
+          <div class="lane lane-stem">
+            <div class="lane-label"><span class="swatch" style="background:var(--other)"></span>Other</div>
+            <div class="lane-plot" id="plot-other"></div>
+          </div>
+          <div class="playhead"><div class="playhead-line" id="playhead-line"></div></div>
+        </div>
+
+        <div class="breaks-row" id="breaks-row"></div>
+      </div>
+
+      <div id="mode-code" class="hidden">
+        <div class="code-panel">
+          <button class="copy-btn" id="copy-code-btn">Copy</button>
+          <code id="code-output"></code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <input type="search" class="search-input" id="catalog-q" placeholder="Search by title, artist, album, or ISRC..." />
+        <button class="pill-btn" id="filter-verified">Verified releases</button>
+        <select class="select-input" id="filter-key" aria-label="Filter by musical key">
+          <option value="">Any key</option>
+          <option value="c">C</option><option value="dFlat">Db</option><option value="d">D</option>
+          <option value="eFlat">Eb</option><option value="e">E</option><option value="f">F</option>
+          <option value="gFlat">Gb</option><option value="g">G</option><option value="aFlat">Ab</option>
+          <option value="a">A</option><option value="bFlat">Bb</option><option value="b">B</option>
+        </select>
+        <select class="select-input" id="filter-sort" aria-label="Sort tracks">
+          <option value="featured">Featured</option>
+          <option value="artist">Artist A-Z</option>
+          <option value="title">Title A-Z</option>
+          <option value="bpm">Tempo (BPM)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="list">
+          <thead>
+            <tr>
+              <th>Track</th>
+              <th>Release</th>
+              <th class="num">BPM</th>
+              <th>Key</th>
+              <th class="num">Bars</th>
+              <th class="num">Length</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-body">
+            <tr><td colspan="6" class="muted">Loading catalog...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="catalog-count"></span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="page-prev">Previous</button>
+          <button class="btn" id="page-next">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ARTWORK -->
+  <section id="view-artwork" class="hidden">
+    <div class="card">
+      <div class="section-title">Live release &amp; compilation cover checker</div>
+      <div class="section-sub">Catches compilation covers by embedded image SHA-256, ISRC, or artist/title and returns the verified studio release reference.</div>
+      <div class="presets">
+        <span>Try an example:</span>
+        <button class="break-chip" data-art-preset="0">Jackson 5 / Feel-Good Jams</button>
+        <button class="break-chip" data-art-preset="1">Green Day / Classic Rock 100 Epic Songs</button>
+        <button class="break-chip" data-art-preset="2">Paramore / Low Battery Songs</button>
+      </div>
+      <form id="art-form">
+        <div class="form-grid">
+          <div class="field"><label for="art-artist">Artist</label><input id="art-artist" placeholder="Jackson 5" /></div>
+          <div class="field"><label for="art-title">Title</label><input id="art-title" placeholder="ABC" /></div>
+          <div class="field"><label for="art-album">Supplied album</label><input id="art-album" placeholder="Feel-Good Jams" /></div>
+          <div class="field"><label for="art-sha">Cover SHA-256 (optional)</label><input id="art-sha" placeholder="e3834b8f..." /></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Check release</button>
+      </form>
+      <div id="art-result" class="hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Verified compilation corrections</div>
+      <div class="section-sub">Known bad compilation albums and cover hashes mapped to canonical studio releases.</div>
+      <div class="controls">
+        <input type="search" class="search-input" id="corr-q" placeholder="Filter corrections by artist, title, compilation, or studio album..." />
+      </div>
+      <div class="table-wrap">
+        <table class="list">
+          <thead>
+            <tr>
+              <th>Track</th>
+              <th>Flagged compilation</th>
+              <th>Verified studio release</th>
+              <th>Bad cover hash</th>
+            </tr>
+          </thead>
+          <tbody id="corr-body">
+            <tr><td colspan="4" class="muted">Loading corrections...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: API & AGENTS -->
+  <section id="view-api" class="hidden">
+    <div class="card">
+      <div class="section-title">Built for music players and AI agents</div>
+      <div class="section-sub">No API key required for public reads. CORS enabled everywhere. Send <span class="mono-code">Accept: text/markdown</span> or <span class="mono-code">?format=md</span> for token-efficient Markdown, and <span class="mono-code">X-Client: app/1.0</span> so usage shows up in analytics.</div>
+      <div class="controls" style="margin-bottom:16px;">
+        <a class="btn" href="/llms.txt" target="_blank" rel="noopener">Open /llms.txt</a>
+        <a class="btn" href="/openapi.json" target="_blank" rel="noopener">Open /openapi.json</a>
+        <button class="btn" id="copy-llms-url">Copy llms.txt URL</button>
+      </div>
+
+      <div class="section-title" style="margin-top:6px;">Try an endpoint live</div>
+      <div class="form-grid" style="margin-top:8px;">
+        <div class="field">
+          <label for="api-endpoint">Endpoint</label>
+          <select id="api-endpoint">
+            <option value="/v1/lookup?artist=Jackson+5&title=ABC&album=Feel-Good+Jams">GET /v1/lookup (artist + title + bad album)</option>
+            <option value="/v1/artwork/check?artist=Green+Day&title=American+Idiot&album=Classic+Rock+100+Epic+Songs">GET /v1/artwork/check (compilation check)</option>
+            <option value="/v1/tracks?verifiedCover=1&limit=10">GET /v1/tracks (filter catalog)</option>
+            <option value="/v1/tracks/USRE10400888">GET /v1/tracks/:id (full anatomy JSON)</option>
+            <option value="/v1/artwork/corrections?limit=10">GET /v1/artwork/corrections</option>
+            <option value="/v1/stats">GET /v1/stats (catalog + usage)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="api-format">Response format</label>
+          <select id="api-format">
+            <option value="json">JSON (application/json)</option>
+            <option value="md">Markdown (Accept: text/markdown)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+        <input class="search-input mono-code" id="api-path-input" value="/v1/lookup?artist=Jackson+5&title=ABC&album=Feel-Good+Jams" />
+        <button class="btn btn-primary" id="api-run-btn">Run request</button>
+        <span class="mono-code muted" id="api-meta"></span>
+      </div>
+      <div class="code-panel"><button class="copy-btn" id="copy-api-btn">Copy</button><code id="api-output">Loading live example...</code></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Copyright &amp; privacy boundary</div>
+      <div class="section-sub">Songsheet hosts factual measurements only. Write routes mechanically reject payloads containing lyric text fields.</div>
+      <div class="boundary-grid">
+        <div class="boundary-box">
+          <h3>Stored in Songsheet</h3>
+          <ul>
+            <li>• BPM, musical key, loudness, and downbeat bar grids</li>
+            <li>• Structural sections, phrases, and 4-stem activity curves</li>
+            <li>• Optional word/line timing skeletons linked to LRCLIB IDs</li>
+            <li>• Canonical studio release IDs, catalog URLs, and bad cover hashes</li>
+          </ul>
+        </div>
+        <div class="boundary-box">
+          <h3>Never stored</h3>
+          <ul>
+            <li>• Audio files or separated stem audio</li>
+            <li>• Copyrighted lyric text or subtitles</li>
+            <li>• Re-hosted album cover JPEGs</li>
+            <li>• Personal user accounts, IPs, or private library links</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: USAGE ANALYTICS -->
+  <section id="view-stats" class="hidden">
+    <div class="kpi-grid" id="stats-kpis"></div>
+
+    <div class="card">
+      <div class="section-title">Daily requests (last 30 days)</div>
+      <div class="section-sub">Recorded asynchronously on Cloudflare D1 with zero added API latency.</div>
+      <div id="daily-chart" style="height:140px;width:100%;"></div>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="section-title">By caller / client</div>
+        <div class="section-sub">Identified from <span class="mono-code">X-Client</span> or <span class="mono-code">User-Agent</span>. No IPs stored.</div>
+        <div class="table-wrap">
+          <table class="list">
+            <thead><tr><th>Client</th><th>Origin</th><th class="num">Requests</th></tr></thead>
+            <tbody id="stats-clients"><tr><td colspan="3" class="muted">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">By endpoint</div>
+        <div class="section-sub">Request volume and lookup hit counts over the last 30 days.</div>
+        <div class="table-wrap">
+          <table class="list">
+            <thead><tr><th>Endpoint</th><th class="num">Requests</th><th class="num">Hits</th></tr></thead>
+            <tbody id="stats-endpoints"><tr><td colspan="3" class="muted">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const ORIGIN = window.location.origin;
+  const CLIENT_HEADER = { "X-Client": "songsheet-web/1.0" };
+
+  // Theme handling
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("songsheet-theme");
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  function setTheme(t) {
+    root.setAttribute("data-theme", t);
+    localStorage.setItem("songsheet-theme", t);
+  }
+  setTheme(savedTheme || (prefersDark ? "dark" : "light"));
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  // Format helpers
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function fmtSec(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(s / 60);
+    const r = Math.floor(s % 60);
+    return m + ":" + String(r).padStart(2, "0");
+  }
+  function fmtSecDec(sec) {
+    const s = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(s / 60);
+    const r = (s % 60).toFixed(1).padStart(4, "0");
+    return m + ":" + r;
+  }
+  function fmtKey(k) {
+    if (!k || !k.tonic) return "Unknown";
+    const t = k.tonic.replace(/Flat$/i, "b").replace(/Sharp$/i, "#").replace(/^[a-g]/, (c) => c.toUpperCase());
+    return k.mode ? t + " " + k.mode : t;
+  }
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString();
+  }
+
+  // State
+  let currentTrackData = null;
+  let currentTrackMd = null;
+  let currentMode = "anatomy";
+  let catalogState = { q: "", verified: false, key: "", sort: "featured", offset: 0, limit: 20, total: 0 };
+  let searchTimer = null;
+
+  // Routing
+  const views = {
+    explore: document.getElementById("view-explore"),
+    artwork: document.getElementById("view-artwork"),
+    api: document.getElementById("view-api"),
+    stats: document.getElementById("view-stats"),
+  };
+  const tabs = {
+    explore: document.getElementById("tab-explore"),
+    artwork: document.getElementById("tab-artwork"),
+    api: document.getElementById("tab-api"),
+    stats: document.getElementById("tab-stats"),
+  };
+
+  function routeFromPath(pathname) {
+    if (pathname === "/artwork") return { view: "artwork" };
+    if (pathname === "/api") return { view: "api" };
+    if (pathname === "/stats") return { view: "stats" };
+    if (pathname.startsWith("/track/")) return { view: "explore", trackId: decodeURIComponent(pathname.slice(7)) };
+    return { view: "explore" };
+  }
+
+  function showView(pathname, push) {
+    const r = routeFromPath(pathname);
+    if (push && window.location.pathname !== pathname) {
+      history.pushState(null, "", pathname);
+    }
+    for (const [k, el] of Object.entries(views)) {
+      el.classList.toggle("hidden", k !== r.view);
+    }
+    for (const [k, el] of Object.entries(tabs)) {
+      if (k === r.view) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    }
+    if (r.view === "explore" && r.trackId) {
+      loadTrack(r.trackId);
+    } else if (r.view === "artwork") {
+      loadCorrections();
+    } else if (r.view === "api") {
+      if (!apiRanOnce) runApiWorkbench();
+    } else if (r.view === "stats") {
+      loadStatsView();
+    }
+  }
+
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      showView(el.getAttribute("data-nav"), true);
+    });
+  });
+  window.addEventListener("popstate", () => showView(window.location.pathname, false));
+
+  // Stats banner
+  async function loadBannerStats() {
+    try {
+      const res = await fetch("/v1/stats", { headers: CLIENT_HEADER });
+      const data = await res.json();
+      const c = data.catalog || {};
+      document.getElementById("intro-stats").textContent =
+        fmtNum(c.tracks) + " songs  /  " + fmtNum(c.artworkCorrections) + " cover fixes  /  " + fmtNum(data.usage?.totalRequests || 0) + " requests";
+      return data;
+    } catch {
+      document.getElementById("intro-stats").textContent = "Edge index online";
+      return null;
+    }
+  }
+
+  // Timeline SVG builders
+  function buildAreaPath(values, totalSec, stepSec, height) {
+    if (!values || !values.length || !totalSec) return "";
+    const W = 1000;
+    const padTop = 6;
+    const usable = height - padTop - 2;
+    let d = "M 0 " + height;
+    for (let i = 0; i < values.length; i++) {
+      const x = Math.min(W, ((i * stepSec) / totalSec) * W);
+      const v = Math.max(0, Math.min(1, Number(values[i]) || 0));
+      const y = height - v * usable;
+      d += " L " + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    const endX = Math.min(W, ((values.length * stepSec) / totalSec) * W);
+    d += " L " + endX.toFixed(1) + " " + height + " Z";
+    return d;
+  }
+
+  function buildStrokePath(values, totalSec, stepSec, height) {
+    if (!values || !values.length || !totalSec) return "";
+    const W = 1000;
+    const padTop = 6;
+    const usable = height - padTop - 2;
+    let d = "";
+    for (let i = 0; i < values.length; i++) {
+      const x = Math.min(W, ((i * stepSec) / totalSec) * W);
+      const v = Math.max(0, Math.min(1, Number(values[i]) || 0));
+      const y = height - v * usable;
+      d += (i === 0 ? "M " : " L ") + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    return d;
+  }
+
+  function computeVocalBreaks(vocalRanges, totalSec) {
+    if (!totalSec) return [];
+    const sorted = (vocalRanges || []).slice().sort((a, b) => a[0] - b[0]);
+    const gaps = [];
+    let cursor = 0;
+    for (const [s, e] of sorted) {
+      if (s - cursor >= 6) {
+        gaps.push({ start: cursor, end: s, dur: s - cursor, kind: cursor < 1 ? "Intro" : "Break" });
+      }
+      cursor = Math.max(cursor, e);
+    }
+    if (totalSec - cursor >= 6) {
+      gaps.push({ start: cursor, end: totalSec, dur: totalSec - cursor, kind: "Outro" });
+    }
+    return gaps.sort((a, b) => b.dur - a.dur).slice(0, 5);
+  }
+
+  function renderTimeline(data) {
+    const track = data.track;
+    const map = data.map;
+    const totalSec = (track.durationMs || 0) / 1000;
+    const bars = map?.rhythm?.bars || [];
+    const sections = map?.structure?.sections || [];
+    const stepSec = (map?.instruments?.activityStepMs || 500) / 1000;
+    const act = map?.instruments?.activity || {};
+    const rng = map?.instruments?.ranges || {};
+
+    // Bar gridlines reusable SVG snippet (every 4 bars)
+    const barLines = bars
+      .map((t, idx) => {
+        if (idx % 4 !== 0) return "";
+        const x = ((t / totalSec) * 1000).toFixed(1);
+        return '<line x1="' + x + '" y1="0" x2="' + x + '" y2="100" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      })
+      .join("");
+
+    // Ruler lane
+    const rulerTicks = bars
+      .map((t, idx) => {
+        const x = ((t / totalSec) * 1000).toFixed(1);
+        const major = idx % 4 === 0;
+        const y1 = major ? 15 : 21;
+        return '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="28" stroke="var(--ink-3)" stroke-opacity="' + (major ? "0.55" : "0.22") + '" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+      })
+      .join("");
+    let timeLabels = "";
+    const interval = totalSec > 300 ? 60 : 30;
+    for (let s = 0; s < totalSec - 8; s += interval) {
+      const x = ((s / totalSec) * 1000).toFixed(1);
+      timeLabels += '<text x="' + (Number(x) + 3) + '" y="11" fill="var(--ink-3)" font-size="10" font-family="var(--font-mono)">' + fmtSec(s) + "</text>";
+    }
+    document.getElementById("plot-ruler").innerHTML =
+      '<svg viewBox="0 0 1000 28" preserveAspectRatio="none">' + rulerTicks + "</svg>" +
+      '<svg viewBox="0 0 1000 28" preserveAspectRatio="xMinYMin meet" style="position:absolute;inset:0;pointer-events:none;">' + timeLabels + "</svg>";
+
+    // Sections lane
+    const secRects = sections
+      .map(([s, e], i) => {
+        const x = ((s / totalSec) * 1000).toFixed(2);
+        const w = Math.max(2, (((e - s) / totalSec) * 1000)).toFixed(2);
+        const fill = i % 2 === 0 ? "var(--sec-a)" : "var(--sec-b)";
+        return '<rect x="' + x + '" y="4" width="' + w + '" height="26" rx="3" fill="' + fill + '" stroke="var(--bg)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+      })
+      .join("");
+    const secLabels = sections
+      .map(([s, e], i) => {
+        const wPct = ((e - s) / totalSec) * 100;
+        if (wPct < 4.5) return "";
+        const left = ((s / totalSec) * 100).toFixed(2);
+        return '<span style="position:absolute;left:' + left + '%;width:' + wPct.toFixed(2) + '%;top:0;bottom:0;display:flex;align-items:center;padding-left:7px;font-size:11px;font-family:var(--font-mono);color:var(--ink-2);pointer-events:none;overflow:hidden;">S' + (i + 1) + "</span>";
+      })
+      .join("");
+    document.getElementById("plot-sections").innerHTML =
+      '<svg viewBox="0 0 1000 34" preserveAspectRatio="none">' + secRects + "</svg>" + secLabels;
+
+    // 4 Stem lanes
+    const stems = [
+      { id: "vocal", color: "var(--vocal)", fill: "var(--vocal-fill)", band: "var(--vocal-band)" },
+      { id: "drum", color: "var(--drum)", fill: "var(--drum-fill)", band: "var(--drum-band)" },
+      { id: "bass", color: "var(--bass)", fill: "var(--bass-fill)", band: "var(--bass-band)" },
+      { id: "other", color: "var(--other)", fill: "var(--other-fill)", band: "var(--other-band)" },
+    ];
+    for (const st of stems) {
+      const ranges = (rng[st.id] || [])
+        .map(([s, e]) => {
+          const x = ((s / totalSec) * 1000).toFixed(1);
+          const w = Math.max(1, (((e - s) / totalSec) * 1000)).toFixed(1);
+          return '<rect x="' + x + '" y="0" width="' + w + '" height="50" fill="' + st.band + '"/>';
+        })
+        .join("");
+      const vals = act[st.id] || [];
+      const area = buildAreaPath(vals, totalSec, stepSec, 50);
+      const stroke = buildStrokePath(vals, totalSec, stepSec, 50);
+      document.getElementById("plot-" + st.id).innerHTML =
+        '<svg viewBox="0 0 1000 50" preserveAspectRatio="none">' +
+        ranges +
+        barLines +
+        (area ? '<path d="' + area + '" fill="' + st.fill + '"/>' : "") +
+        (stroke ? '<path d="' + stroke + '" fill="none" stroke="' + st.color + '" stroke-width="1.4" vector-effect="non-scaling-stroke"/>' : "") +
+        "</svg>";
+    }
+
+    // Vocal-free windows
+    const breaks = computeVocalBreaks(rng.vocal, totalSec);
+    const breaksEl = document.getElementById("breaks-row");
+    if (breaks.length) {
+      breaksEl.innerHTML =
+        '<span class="breaks-title">Clear vocal-free windows:</span>' +
+        breaks
+          .map(
+            (g) =>
+              '<button class="break-chip" data-jump="' +
+              g.start.toFixed(2) +
+              '">' +
+              g.kind +
+              " " +
+              fmtSec(g.start) +
+              " to " +
+              fmtSec(g.end) +
+              " (" +
+              g.dur.toFixed(0) +
+              "s)</button>",
+          )
+          .join("");
+      breaksEl.querySelectorAll("[data-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => updateScrubberAtSec(Number(btn.getAttribute("data-jump"))));
+      });
+    } else {
+      breaksEl.innerHTML = '<span class="breaks-title">Continuous vocals throughout most of this recording.</span>';
+    }
+
+    // Default scrubber position at first vocal entrance or 20%
+    const firstVocal = rng.vocal && rng.vocal[0] ? rng.vocal[0][0] : totalSec * 0.2;
+    updateScrubberAtSec(firstVocal, false);
+  }
+
+  function inRanges(ranges, sec) {
+    if (!ranges) return false;
+    for (const [s, e] of ranges) {
+      if (sec >= s && sec <= e) return true;
+    }
+    return false;
+  }
+
+  function updateScrubberAtSec(sec, showLine = true) {
+    if (!currentTrackData || !currentTrackData.track) return;
+    const totalSec = (currentTrackData.track.durationMs || 0) / 1000;
+    if (!totalSec) return;
+    const clamped = Math.max(0, Math.min(totalSec, sec));
+    const pct = (clamped / totalSec) * 100;
+    const line = document.getElementById("playhead-line");
+    line.style.left = pct.toFixed(3) + "%";
+    line.classList.toggle("visible", showLine);
+
+    const map = currentTrackData.map;
+    const bars = map?.rhythm?.bars || [];
+    let barIdx = 0;
+    for (let i = 0; i < bars.length; i++) {
+      if (bars[i] <= clamped) barIdx = i + 1;
+      else break;
+    }
+    const sections = map?.structure?.sections || [];
+    let secIdx = 0;
+    for (let i = 0; i < sections.length; i++) {
+      if (clamped >= sections[i][0] && clamped <= sections[i][1]) {
+        secIdx = i + 1;
+        break;
+      }
+    }
+    const keys = map?.key || [];
+    const curKey = keys.find((k) => clamped >= k.start && clamped <= k.end) || currentTrackData.track.key;
+    const rng = map?.instruments?.ranges || {};
+    const vocalOn = inRanges(rng.vocal, clamped);
+    const drumOn = inRanges(rng.drum, clamped);
+    const bassOn = inRanges(rng.bass, clamped);
+    const otherOn = inRanges(rng.other, clamped);
+
+    document.getElementById("ro-time").textContent = fmtSecDec(clamped);
+    document.getElementById("ro-bar").textContent = bars.length ? "Bar " + (barIdx || 1) + " of " + bars.length : "";
+    document.getElementById("ro-sec").textContent =
+      (secIdx ? "Section " + secIdx : "") + (curKey ? "  /  " + fmtKey(curKey) : "");
+    const stateEl = document.getElementById("ro-state");
+    stateEl.textContent = vocalOn ? "Vocals active" : "Instrumental break";
+    stateEl.className = "readout-state " + (vocalOn ? "vocal" : "clear");
+
+    const mapActive = { vocal: vocalOn, drum: drumOn, bass: bassOn, other: otherOn };
+    document.querySelectorAll("#ro-stems .stem-dot").forEach((el) => {
+      el.classList.toggle("on", !!mapActive[el.getAttribute("data-stem")]);
+    });
+  }
+
+  // Pointer scrubbing on timeline
+  const timelineWrap = document.getElementById("timeline-wrap");
+  let dragging = false;
+  function scrubFromEvent(e) {
+    if (!currentTrackData) return;
+    const plot = document.getElementById("plot-vocal");
+    const rect = plot.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const totalSec = (currentTrackData.track.durationMs || 0) / 1000;
+    updateScrubberAtSec(frac * totalSec, true);
+  }
+  timelineWrap.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" || dragging) scrubFromEvent(e);
+  });
+  timelineWrap.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    scrubFromEvent(e);
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+
+  // Mode switcher inside inspector
+  function renderCodeMode() {
+    if (!currentTrackData) return;
+    const out = document.getElementById("code-output");
+    const t = currentTrackData.track;
+    if (currentMode === "json") {
+      const compact = {
+        schema: currentTrackData.schema,
+        track: t,
+        flaggedCompilations: currentTrackData.flaggedCompilations,
+        map: currentTrackData.map
+          ? {
+              ...currentTrackData.map,
+              rhythm: {
+                bpm: currentTrackData.map.rhythm?.bpm,
+                barsCount: currentTrackData.map.rhythm?.bars?.length,
+                barsSample: (currentTrackData.map.rhythm?.bars || []).slice(0, 8),
+              },
+              instruments: {
+                ranges: currentTrackData.map.instruments?.ranges,
+                activityStepMs: currentTrackData.map.instruments?.activityStepMs,
+                activityPoints: currentTrackData.map.instruments?.activity?.vocal?.length || 0,
+              },
+            }
+          : null,
+      };
+      out.textContent = JSON.stringify(compact, null, 2);
+    } else if (currentMode === "md") {
+      out.textContent = currentTrackMd || "Loading Markdown...";
+      if (!currentTrackMd) {
+        fetch("/v1/tracks/" + encodeURIComponent(t.id) + "?format=md", { headers: CLIENT_HEADER })
+          .then((r) => r.text())
+          .then((txt) => {
+            currentTrackMd = txt;
+            if (currentMode === "md") out.textContent = txt;
+          });
+      }
+    } else if (currentMode === "curl") {
+      out.textContent =
+        '# Full factual songsheet (JSON)\n' +
+        'curl -H "X-Client: my-app/1.0" \\\n' +
+        '  "' + ORIGIN + '/v1/tracks/' + encodeURIComponent(t.id) + '"\n\n' +
+        '# Compact Markdown for LLM agents\n' +
+        'curl -H "Accept: text/markdown" -H "X-Client: my-agent/1.0" \\\n' +
+        '  "' + ORIGIN + '/v1/tracks/' + encodeURIComponent(t.id) + '"\n\n' +
+        '# Universal lookup by artist + title (with automatic artwork check)\n' +
+        'curl -H "X-Client: my-app/1.0" \\\n' +
+        '  "' + ORIGIN + '/v1/lookup?artist=' + encodeURIComponent(t.artist) + '&title=' + encodeURIComponent(t.title) + '&include=map"';
+    }
+  }
+
+  document.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentMode = btn.getAttribute("data-mode");
+      document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("mode-anatomy").classList.toggle("hidden", currentMode !== "anatomy");
+      document.getElementById("mode-code").classList.toggle("hidden", currentMode === "anatomy");
+      if (currentMode !== "anatomy") renderCodeMode();
+    });
+  });
+
+  document.getElementById("copy-code-btn").addEventListener("click", function () {
+    navigator.clipboard.writeText(document.getElementById("code-output").textContent || "");
+    this.textContent = "Copied";
+    setTimeout(() => { this.textContent = "Copy"; }, 1200);
+  });
+
+  // Load single track into inspector
+  async function loadTrack(id, updateUrl = false) {
+    currentTrackMd = null;
+    if (updateUrl) {
+      history.pushState(null, "", "/track/" + encodeURIComponent(id));
+    }
+    const res = await fetch("/v1/tracks/" + encodeURIComponent(id), { headers: CLIENT_HEADER });
+    if (!res.ok) return;
+    const data = await res.json();
+    currentTrackData = data;
+    const t = data.track;
+    const rel = t.release;
+    const flagged = data.flaggedCompilations || [];
+
+    const coverHtml = rel && rel.coverUrl
+      ? '<img class="cover-lg" src="' + esc(rel.coverUrl) + '" alt="' + esc(rel.album) + '" loading="eager"/>'
+      : '<div class="cover-fallback">' + esc((t.artist || "S").slice(0, 1).toUpperCase()) + "</div>";
+
+    let releaseHtml = "";
+    if (rel) {
+      const albumNode = rel.coverPage
+        ? '<a href="' + esc(rel.coverPage) + '" target="_blank" rel="noopener">' + esc(rel.album) + "</a>"
+        : "<span>" + esc(rel.album) + "</span>";
+      releaseHtml =
+        '<div class="track-release">' +
+        albumNode +
+        (rel.verified ? '<span class="verified-note">Verified studio release</span>' : "") +
+        (rel.coverProvider ? "<span>via " + esc(rel.coverProvider) + "</span>" : "") +
+        "</div>";
+    }
+    let replacedHtml = "";
+    if (flagged.length && flagged[0].bad_album) {
+      replacedHtml = '<div class="replaced-note">Replaces compilation cover: "' + esc(flagged[0].bad_album) + '"</div>';
+    }
+
+    document.getElementById("track-header").innerHTML =
+      coverHtml +
+      '<div class="track-titles"><h1>' + esc(t.title) + '</h1><div class="track-artist">' + esc(t.artist) + "</div>" + releaseHtml + replacedHtml + "</div>";
+
+    const vocalPct = t.durationMs && t.vocalMs ? Math.round((t.vocalMs / t.durationMs) * 100) + "%" : "n/a";
+    const specs = [
+      ["Tempo", t.bpm ? Math.round(t.bpm) + " BPM" : "n/a", false],
+      ["Key", fmtKey(t.key), false],
+      ["Duration", fmtSec((t.durationMs || 0) / 1000), false],
+      ["Bars", t.barCount || 0, false],
+      ["Sections", t.sectionCount || 0, false],
+      ["Vocals", vocalPct, false],
+      ["Loudness", t.loudnessLufs !== null ? t.loudnessLufs.toFixed(1) + " LUFS" : "n/a", false],
+      ["ISRC", t.isrc || "n/a", true],
+    ];
+    document.getElementById("track-specs").innerHTML = specs
+      .map(([k, v, mono]) => '<div><div class="spec-k">' + k + '</div><div class="spec-v' + (mono ? " mono" : "") + '">' + esc(v) + "</div></div>")
+      .join("");
+
+    renderTimeline(data);
+    if (currentMode !== "anatomy") renderCodeMode();
+    highlightSelectedRow();
+  }
+
+  function highlightSelectedRow() {
+    const id = currentTrackData?.track?.id;
+    document.querySelectorAll("#catalog-body tr.row-link").forEach((tr) => {
+      tr.classList.toggle("selected", tr.getAttribute("data-id") === id);
+    });
+  }
+
+  // Catalog table
+  async function loadCatalog(autoPickFirst = false) {
+    const p = new URLSearchParams();
+    if (catalogState.q) p.set("q", catalogState.q);
+    if (catalogState.verified) p.set("verifiedCover", "1");
+    if (catalogState.key) p.set("key", catalogState.key);
+    p.set("sort", catalogState.sort);
+    p.set("limit", String(catalogState.limit));
+    p.set("offset", String(catalogState.offset));
+
+    const res = await fetch("/v1/tracks?" + p.toString(), { headers: CLIENT_HEADER });
+    const data = await res.json();
+    catalogState.total = data.total || 0;
+    const rows = data.tracks || [];
+    const body = document.getElementById("catalog-body");
+
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="muted">No tracks match this filter.</td></tr>';
+    } else {
+      body.innerHTML = rows
+        .map((t) => {
+          const thumb = t.release?.coverUrl
+            ? '<img class="thumb" src="' + esc(t.release.coverUrl) + '" alt="" loading="lazy"/>'
+            : '<span class="thumb-empty">' + esc((t.artist || "S").slice(0, 1).toUpperCase()) + "</span>";
+          const rel = t.release ? esc(t.release.album) + (t.release.verified ? ' <span class="verified-note">verified</span>' : "") : '<span class="muted">Unlinked</span>';
+          return (
+            '<tr class="row-link" data-id="' + esc(t.id) + '">' +
+            '<td><div class="track-cell">' + thumb + '<div><div class="cell-main">' + esc(t.title) + '</div><div class="cell-sub">' + esc(t.artist) + "</div></div></div></td>" +
+            "<td>" + rel + "</td>" +
+            '<td class="num">' + (t.bpm ? Math.round(t.bpm) : "-") + "</td>" +
+            '<td style="white-space:nowrap;">' + esc(fmtKey(t.key)) + "</td>" +
+            '<td class="num">' + (t.barCount || "-") + "</td>" +
+            '<td class="num">' + fmtSec((t.durationMs || 0) / 1000) + "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+      body.querySelectorAll("tr.row-link").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          loadTrack(tr.getAttribute("data-id"), true);
+          document.getElementById("inspector-card").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    const start = catalogState.total ? catalogState.offset + 1 : 0;
+    const end = Math.min(catalogState.total, catalogState.offset + rows.length);
+    document.getElementById("catalog-count").textContent = "Showing " + start + " to " + end + " of " + fmtNum(catalogState.total);
+    document.getElementById("page-prev").disabled = catalogState.offset <= 0;
+    document.getElementById("page-next").disabled = catalogState.offset + catalogState.limit >= catalogState.total;
+    highlightSelectedRow();
+
+    if (autoPickFirst && !currentTrackData && rows.length) {
+      // Pick a verified track with full cover & sections for an unforgettable first impression
+      const pick = rows.find((r) => r.release?.verified && r.release?.coverUrl) || rows[0];
+      loadTrack(pick.id, false);
+    }
+  }
+
+  document.getElementById("catalog-q").addEventListener("input", (e) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      catalogState.q = e.target.value.trim();
+      catalogState.offset = 0;
+      loadCatalog(false);
+    }, 180);
+  });
+  document.getElementById("filter-verified").addEventListener("click", function () {
+    catalogState.verified = !catalogState.verified;
+    this.classList.toggle("active", catalogState.verified);
+    catalogState.offset = 0;
+    loadCatalog(false);
+  });
+  document.getElementById("filter-key").addEventListener("change", (e) => {
+    catalogState.key = e.target.value;
+    catalogState.offset = 0;
+    loadCatalog(false);
+  });
+  document.getElementById("filter-sort").addEventListener("change", (e) => {
+    catalogState.sort = e.target.value;
+    catalogState.offset = 0;
+    loadCatalog(false);
+  });
+  document.getElementById("page-prev").addEventListener("click", () => {
+    catalogState.offset = Math.max(0, catalogState.offset - catalogState.limit);
+    loadCatalog(false);
+  });
+  document.getElementById("page-next").addEventListener("click", () => {
+    catalogState.offset += catalogState.limit;
+    loadCatalog(false);
+  });
+
+  // VIEW 2: Artwork checker & corrections
+  const artPresets = [
+    { artist: "Jackson 5", title: "ABC", album: "Feel-Good Jams", sha: "" },
+    { artist: "Green Day", title: "American Idiot", album: "Classic Rock 100 Epic Songs", sha: "" },
+    { artist: "Paramore", title: "Anklebiters", album: "Low Battery Songs", sha: "" },
+  ];
+  document.querySelectorAll("[data-art-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = artPresets[Number(btn.getAttribute("data-art-preset"))];
+      document.getElementById("art-artist").value = p.artist;
+      document.getElementById("art-title").value = p.title;
+      document.getElementById("art-album").value = p.album;
+      document.getElementById("art-sha").value = p.sha;
+      runArtworkCheck();
+    });
+  });
+
+  async function runArtworkCheck() {
+    const p = new URLSearchParams();
+    const artist = document.getElementById("art-artist").value.trim();
+    const title = document.getElementById("art-title").value.trim();
+    const album = document.getElementById("art-album").value.trim();
+    const sha = document.getElementById("art-sha").value.trim();
+    if (artist) p.set("artist", artist);
+    if (title) p.set("title", title);
+    if (album) p.set("album", album);
+    if (sha) p.set("coverSha256", sha);
+    const res = await fetch("/v1/artwork/check?" + p.toString(), { headers: CLIENT_HEADER });
+    const data = await res.json();
+    const box = document.getElementById("art-result");
+    box.classList.remove("hidden");
+    const c = data.canonical;
+    box.innerHTML =
+      '<div class="verdict-box">' +
+      (c?.coverUrl ? '<img class="cover-lg" src="' + esc(c.coverUrl) + '" alt="' + esc(c.album) + '"/>' : "") +
+      '<div style="flex:1;min-width:200px;">' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
+      '<span class="verdict-tag verdict-' + esc(data.status) + '">' + esc(data.status) + "</span>" +
+      '<span class="mono-code muted">' + esc(data.matchedBy || "no match") + "</span>" +
+      "</div>" +
+      '<div style="font-size:13.5px;margin-bottom:4px;">' + esc(data.reason) + "</div>" +
+      (c
+        ? '<div class="cell-sub">Canonical studio release: <strong>' +
+          esc(c.album) +
+          "</strong> by " +
+          esc(c.artist) +
+          " (" +
+          esc(c.provider) +
+          ")" +
+          (c.page ? ' · <a href="' + esc(c.page) + '" target="_blank" rel="noopener" style="text-decoration:underline;">Catalog page</a>' : "") +
+          "</div>"
+        : "") +
+      "</div></div>";
+  }
+  document.getElementById("art-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runArtworkCheck();
+  });
+
+  let corrLoaded = false;
+  let corrTimer = null;
+  async function loadCorrections(q = "") {
+    const p = new URLSearchParams({ limit: "60" });
+    if (q) p.set("q", q);
+    const res = await fetch("/v1/artwork/corrections?" + p.toString(), { headers: CLIENT_HEADER });
+    const data = await res.json();
+    corrLoaded = true;
+    const items = data.items || [];
+    const body = document.getElementById("corr-body");
+    if (!items.length) {
+      body.innerHTML = '<tr><td colspan="4" class="muted">No corrections match this filter.</td></tr>';
+      return;
+    }
+    body.innerHTML = items
+      .map((item) => {
+        const thumb = item.canonical.coverUrl
+          ? '<img class="thumb" src="' + esc(item.canonical.coverUrl) + '" alt="" loading="lazy"/>'
+          : "";
+        return (
+          "<tr>" +
+          '<td><div class="track-cell">' + thumb + '<div><div class="cell-main">' + esc(item.trackTitle) + '</div><div class="cell-sub">' + esc(item.canonical.artist) + "</div></div></div></td>" +
+          '<td style="color:var(--warn);">' + esc(item.bad.album || "Missing album") + "</td>" +
+          '<td><div class="cell-main">' + esc(item.canonical.album) + '</div><div class="cell-sub">' + esc(item.canonical.provider) + "</div></td>" +
+          '<td class="mono-code muted">' + esc((item.bad.coverSha256 || "none").slice(0, 14)) + "</td>" +
+          "</tr>"
+        );
+      })
+      .join("");
+  }
+  document.getElementById("corr-q").addEventListener("input", (e) => {
+    clearTimeout(corrTimer);
+    corrTimer = setTimeout(() => loadCorrections(e.target.value.trim()), 180);
+  });
+
+  // VIEW 3: API Workbench
+  let apiRanOnce = false;
+  const apiSelect = document.getElementById("api-endpoint");
+  const apiInput = document.getElementById("api-path-input");
+  const apiFormat = document.getElementById("api-format");
+  apiSelect.addEventListener("change", () => { apiInput.value = apiSelect.value; runApiWorkbench(); });
+  apiFormat.addEventListener("change", () => { runApiWorkbench(); });
+  async function runApiWorkbench() {
+    apiRanOnce = true;
+    const path = apiInput.value.trim();
+    const fmt = document.getElementById("api-format").value;
+    const headers = { ...CLIENT_HEADER };
+    if (fmt === "md") headers["Accept"] = "text/markdown";
+    const t0 = performance.now();
+    const res = await fetch(path, { headers });
+    const ms = Math.round(performance.now() - t0);
+    const text = await res.text();
+    document.getElementById("api-meta").textContent = "HTTP " + res.status + "  /  " + ms + " ms";
+    let display = text;
+    if (fmt === "json") {
+      try { display = JSON.stringify(JSON.parse(text), null, 2); } catch {}
+    }
+    document.getElementById("api-output").textContent = display.slice(0, 14000) + (display.length > 14000 ? "\n\n... truncated for preview ..." : "");
+  }
+  document.getElementById("api-run-btn").addEventListener("click", runApiWorkbench);
+  document.getElementById("copy-api-btn").addEventListener("click", function () {
+    navigator.clipboard.writeText(document.getElementById("api-output").textContent || "");
+    this.textContent = "Copied";
+    setTimeout(() => { this.textContent = "Copy"; }, 1200);
+  });
+  document.getElementById("copy-llms-url").addEventListener("click", function () {
+    navigator.clipboard.writeText(ORIGIN + "/llms.txt");
+    this.textContent = "Copied URL";
+    setTimeout(() => { this.textContent = "Copy llms.txt URL"; }, 1200);
+  });
+
+  // VIEW 4: Usage Analytics
+  async function loadStatsView() {
+    const res = await fetch("/v1/stats", { headers: CLIENT_HEADER });
+    const data = await res.json();
+    const c = data.catalog || {};
+    const u = data.usage || {};
+    const hitPct = u.lookupHitRate !== null && u.lookupHitRate !== undefined ? Math.round(u.lookupHitRate * 100) + "%" : "n/a";
+
+    const kpis = [
+      ["Indexed songs", fmtNum(c.tracks), fmtNum(c.distinctArtists) + " artists"],
+      ["Verified releases", fmtNum(c.artworkCorrections), fmtNum(c.badCompilationCoverHashes) + " bad cover hashes"],
+      ["Total requests", fmtNum(u.totalRequests), fmtNum(u.last7Days) + " in last 7 days"],
+      ["Lookup hit rate", hitPct, "On lookup, track & artwork routes"],
+    ];
+    document.getElementById("stats-kpis").innerHTML = kpis
+      .map(([l, v, s]) => '<div class="kpi"><div class="kpi-label">' + l + '</div><div class="kpi-val">' + v + '</div><div class="kpi-sub">' + s + "</div></div>")
+      .join("");
+
+    // Daily SVG bar chart (14-day calendar window)
+    const daily = u.daily || [];
+    const chartEl = document.getElementById("daily-chart");
+    if (!daily.length) {
+      chartEl.innerHTML = '<div class="muted" style="padding-top:48px;">No traffic recorded yet.</div>';
+    } else {
+      const byDay = new Map(daily.map((d) => [d.day, d.requests]));
+      const latestDay = daily[daily.length - 1].day;
+      const endDate = new Date(latestDay + "T00:00:00Z");
+      const days = [];
+      for (let i = 13; i >= 0; i--) {
+        const dt = new Date(endDate.getTime() - i * 86400000);
+        const key = dt.toISOString().slice(0, 10);
+        days.push({ day: key, requests: byDay.get(key) || 0 });
+      }
+      const maxReq = Math.max(1, ...days.map((d) => d.requests));
+      const W = 960;
+      const padX = 18;
+      const slot = (W - padX * 2) / days.length;
+      const bw = Math.min(34, Math.max(12, Math.floor(slot * 0.56)));
+      const barsSvg = days
+        .map((d, i) => {
+          const cx = padX + i * slot + slot / 2;
+          const x = cx - bw / 2;
+          const has = d.requests > 0;
+          const h = has ? Math.max(6, Math.round((d.requests / maxReq) * 90)) : 2;
+          const y = 112 - h;
+          const label = i === 0 || i === days.length - 1 || i % 3 === 0 || has
+            ? '<text x="' + cx.toFixed(1) + '" y="130" text-anchor="middle" fill="var(--ink-3)" font-size="10.5" font-family="var(--font-mono)">' + d.day.slice(5) + "</text>"
+            : "";
+          const val = has
+            ? '<text x="' + cx.toFixed(1) + '" y="' + (y - 6) + '" text-anchor="middle" fill="var(--ink-2)" font-size="10.5" font-family="var(--font-mono)">' + d.requests + "</text>"
+            : "";
+          return (
+            '<g><rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + (has ? "var(--vocal)" : "var(--line-strong)") + '" opacity="' + (has ? "0.86" : "0.55") + '"/>' +
+            val + label + "</g>"
+          );
+        })
+        .join("");
+      chartEl.innerHTML =
+        '<svg viewBox="0 0 ' + W + ' 140" width="100%" height="140" preserveAspectRatio="xMidYMid meet">' +
+        '<line x1="' + padX + '" y1="112" x2="' + (W - padX) + '" y2="112" stroke="var(--line)" stroke-width="1"/>' +
+        barsSvg + "</svg>";
+    }
+
+    const clients = u.byClient || [];
+    document.getElementById("stats-clients").innerHTML = clients.length
+      ? clients
+          .map((row) => '<tr><td class="mono-code">' + esc(row.client) + '</td><td class="muted">' + esc(row.origin || "direct") + '</td><td class="num">' + fmtNum(row.requests) + "</td></tr>")
+          .join("")
+      : '<tr><td colspan="3" class="muted">No callers recorded yet.</td></tr>';
+
+    const eps = u.byEndpoint || [];
+    document.getElementById("stats-endpoints").innerHTML = eps.length
+      ? eps
+          .map((row) => '<tr><td class="mono-code">' + esc(row.endpoint) + '</td><td class="num">' + fmtNum(row.requests) + '</td><td class="num">' + fmtNum(row.hits) + "</td></tr>")
+          .join("")
+      : '<tr><td colspan="3" class="muted">No endpoint traffic yet.</td></tr>';
+  }
+
+  // Boot
+  loadBannerStats();
+  const initial = routeFromPath(window.location.pathname);
+  showView(window.location.pathname, false);
+  loadCatalog(!initial.trackId);
+})();
+</script>
+</body>
+</html>
